@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "synthetic_only": true,
+  "showcase_approved": true,
+  "approval_date": "2026-11-13",
+  "description": "Fictional adult portraits generated and edited with OpenAI, then processed locally. Six exact assets approved by the project owner. No real test photos or personal references included.",
+  "rights_note": "MIT covers code and documentation. These AI-generated examples are provided for demonstration; no claim of exclusive copyright or third-party endorsement. Provider service terms and dependency licenses are separate.",
+  "reproducibility": "Hashes identify accepted outputs. Local seed controls grain, not API randomness; rerunning generation or editing does not promise identical images. Private receipts and review records are retained outside this package.",
+  "examples": [
+    {
+      "scene": "indoor",
+      "synthetic": true,
+      "parameters": {
+        "face_mode": "normal",
+        "skin_tone": "natural",
+        "grain": "light",
+        "ccd_strength": "strong",
+        "flash_strength": "high",
+        "softness": "dreamy",
+        "low_res_feel": "strong",
+        "scene_mode": "indoor"
+      },
+      "grain_strength": 0.3,
+      "seed": 824296927713698100,
+      "files": {
+        "source": {
+          "file": "assets/indoor-source.png",
+          "sha256": "7125c23896a739aaf356c5adc3a40a6fcedfeae76c1c5993681d78556d85bb2c",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "master": {
+          "file": "assets/indoor-master.png",
+          "sha256": "781e608806a05688b842562ff63f6c6019fdf920f183a846318812d3dfd0afb3",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      },
+      "generation_receipt_sha256": "6958ad90ae4f57e3a6fccbb663cc91e82451bbceb54de78fdeb95f728e2b46b4",
+      "edit_receipt_sha256": "ecf426d6121afd3a1ab1eecaabd451190949f34e200e80469bcde35b10ac605b",
+      "delivery_sha256": "c8036e087369f2011452841281fccdbcda0caf9c35dc09033db3c9c9e05ef2a1"
+    },
+    {
+      "scene": "daylight",
+      "synthetic": true,
+      "parameters": {
+        "face_mode": "normal",
+        "skin_tone": "natural",
+        "grain": "light",
+        "ccd_strength": "strong",
+        "flash_strength": "high",
+        "softness": "dreamy",
+        "low_res_feel": "strong",
+        "scene_mode": "daylight"
+      },
+      "grain_strength": 0.3,
+      "seed": 6666071011040987987,
+      "files": {
+        "source": {
+          "file": "assets/daylight-source.png",
+          "sha256": "6f8a13a8a50fca1a235a0755b1d8ef2821e083940e8bd2bdef88192f5a10e331",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "master": {
+          "file": "assets/daylight-master.png",
+          "sha256": "9375e81aa05e1a9fcc8e93a7ecfdaafb39dd3979f0cb1efd5311edfa94ec2ec6",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      },
+      "generation_receipt_sha256": "2350720c6140751c9b544781e69f763438c1ae783d472bb9aa4af3be2e64beb2",
+      "edit_receipt_sha256": "d6e01bab4e5ab5d155764073344f4453b553c0b8ca1810839358a2fb3320712d",
+      "delivery_sha256": "e7bd4c3db844ab249b17d1ac21f6df0d1b6cdd66610e996a3cf05cf2289adc58"
+    },
+    {
+      "scene": "night",
+      "synthetic": true,
+      "parameters": {
+        "face_mode": "normal",
+        "skin_tone": "natural",
+        "grain": "light",
+        "ccd_strength": "strong",
+        "flash_strength": "high",
+        "softness": "dreamy",
+        "low_res_feel": "strong",
+        "scene_mode": "night"
+      },
+      "grain_strength": 0.3,
+      "seed": 13602653367067706101,
+      "files": {
+        "source": {
+          "file": "assets/night-source.png",
+          "sha256": "30935f4b9f72f1fa7644efca7fed1431e95855a27b140b4039464fc70525d434",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "master": {
+          "file": "assets/night-master.png",
+          "sha256": "afc400a82703c92fafaece5c1c450dd6b058f7ded11d86bdc8dd2ad0e510dc2a",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      },
+      "generation_receipt_sha256": "f8e5e715bf27c8149c3625c31deae8014e40898e5e17191454304cb52fd6ea37",
+      "edit_receipt_sha256": "4f75a91fcc12ec2a32cc01c190f92a91ffbd46b511930a28d2a09d1feea7ba03",
+      "delivery_sha256": "369e283cab5ca79b23b8c8a8d0711c0b67aeb62f2a4c596540984bbb374d0b78"
+    }
+  ]
+}

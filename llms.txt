@@ -1,0 +1,27 @@
+# CCD Portrait
+
+> A public Beta skill for compact digital camera direct-flash portrait editing, with portable guidance, optional Python execution and provider adapters.
+
+Start with SKILL.md. Choose the workflow from the host's actual capabilities: chat-only guidance, native image editing, or image editing plus local Python. Reading this index does not prove host compatibility.
+
+Normal preservation allows controlled relighting and color changes while retaining identity. Original-face-plus-grain and pixel-exact modes require local restoration and independent PNG verification; prompts alone cannot guarantee them. Pixel-exact protected pixels cannot be whitened, relit, softened or given grain.
+
+OpenAI has bounded live execution evidence. Gemini is experimental and offline-tested only. Do not infer working credentials, upload permission, payment authorization, cross-provider style consistency or visual acceptance from the presence of an adapter. Never silently switch providers or resize a protected face. Keep private images, keys, presets, ledgers and runtime outputs outside this repository.
+
+## Start here
+
+- [Skill instructions](https://github.com/fffiveyou/ccd-portrait/blob/main/SKILL.md): Shared style rules, capability routing, face-mode limits and guidance-only prompt template.
+- [English README](https://github.com/fffiveyou/ccd-portrait/blob/main/README.md): Setup, examples and limitations.
+- [Chinese README](https://github.com/fffiveyou/ccd-portrait/blob/main/README.zh-CN.md): Chinese installation and usage guide.
+
+## Execution
+
+- [Execution reference](https://github.com/fffiveyou/ccd-portrait/blob/main/EXECUTION.md): API planning, exact-input authorization, bounded retries, masks and delivery review.
+- [Unified API entry](https://github.com/fffiveyou/ccd-portrait/blob/main/image_api.py): Explicit OpenAI or experimental Gemini dispatch; no automatic fallback.
+- [Local processing](https://github.com/fffiveyou/ccd-portrait/blob/main/ccd.py): Canonicalization, local grain, protected-pixel restoration and independent verification.
+
+## Optional
+
+- [Acceptance report](https://github.com/fffiveyou/ccd-portrait/blob/main/REPORT.md): Verified scope, historical failures and untested capabilities.
+- [Example provenance](https://github.com/fffiveyou/ccd-portrait/blob/main/assets/provenance.json): Approved fictional-adult examples and their hashes; no real/private portraits.
+- [License](https://github.com/fffiveyou/ccd-portrait/blob/main/LICENSE): MIT for code and documentation; separate example and dependency notices apply.

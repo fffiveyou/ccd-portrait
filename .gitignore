@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+*authorization*.json
+*budget*.jsonl
+*.lock
+outputs/
+private/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.zip
+
+
+# Only the owner-approved synthetic showcase is public.
+!/assets/indoor-source.png
+!/assets/indoor-master.png
+!/assets/daylight-source.png
+!/assets/daylight-master.png
+!/assets/night-source.png
+!/assets/night-master.png
