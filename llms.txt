@@ -8,6 +8,8 @@ Normal preservation allows controlled relighting and color changes while retaini
 
 OpenAI has bounded live execution evidence. Gemini is experimental and offline-tested only. Do not infer working credentials, upload permission, payment authorization, cross-provider style consistency or visual acceptance from the presence of an adapter. Never silently switch providers or resize a protected face. Keep private images, keys, presets, ledgers and runtime outputs outside this repository.
 
+Before paid execution, budget host Agent tokens and image calls separately; isolate configuration, run one authorized pilot, reconcile billing, default to concurrency 1 and retain settlement headroom. Keep context/polling bounded; never spend merely to exhaust credit. Image-ledger caps do not cover the whole account. Read [cost controls](https://github.com/fffiveyou/ccd-portrait/blob/main/EXECUTION.md#cost-and-context-controls).
+
 ## Start here
 
 - [Skill instructions](https://github.com/fffiveyou/ccd-portrait/blob/main/SKILL.md): Shared style rules, capability routing, face-mode limits and guidance-only prompt template.

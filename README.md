@@ -4,6 +4,10 @@ Portable CCD-style portrait guidance and optional image editing. **Public Beta:*
 
 [中文说明](README.zh-CN.md) · [AI documentation index](llms.txt) · [Examples](#approved-synthetic-examples) · [Verified scope](REPORT.md)
 
+## Cost controls before paid work
+
+Budget Agent conversation tokens separately from image API requests. Use an isolated configuration, start with one authorized pilot, reconcile its bill, and default to sequential execution with a settlement margin. Keep context and polling small; do not spend just to exhaust expiring credit. The image ledger does **not** cap all account or host-Agent spending, and reminders are not an automatic cutoff. See [cost and context controls](EXECUTION.md#cost-and-context-controls).
+
 ## Start here
 
 1. **For advice:** give your assistant [SKILL.md](SKILL.md), the photo and your preferred look. A chat-only assistant provides a guide; it cannot claim to have edited the photo.
