@@ -1,8 +1,12 @@
-# CCD Portrait — 0.2.0-beta.3
+# CCD Portrait — 0.2.0-beta.4
 
 Portable CCD-style portrait guidance and optional image editing. **Public Beta:** OpenAI has bounded live test evidence; Gemini is experimental and offline-tested only. Choose original/natural/brighter skin and independent flash, grain, softness, low-resolution feel and background darkening. Strict face modes require local Python, not prompts alone.
 
 [中文说明](README.zh-CN.md) · [AI documentation index](llms.txt) · [Examples](#approved-synthetic-examples) · [Verified scope](REPORT.md)
+
+## Local portrait studio
+
+Install the dependencies in requirements.txt and run `python ccd.py studio` from the project folder with Python 3.10+, Tk and a graphical desktop. Choose a source photo, adjust nine settings and export a new JSON job. Strict face modes lock the original skin tone. The preview shows the original. This step runs locally without uploads, paid calls or rendering. See [execution instructions](EXECUTION.md) for editing and verification.
 
 ## Cost controls before paid work
 

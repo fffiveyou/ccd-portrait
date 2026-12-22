@@ -1,6 +1,6 @@
 # CCD Portrait Beta acceptance report
 
-Current working version: **0.2.0-beta.3**. Date: **2026-11-14**. Status: **COMPLETED_PARTIAL**. Cross-provider live image validation remains pending. WorkBuddy-specific deployment was withdrawn. The owner authorized public GitHub publication of this Beta snapshot on 2026-11-14. Publication does not expand the technical acceptance scope.
+Current working version: **0.2.0-beta.4**. Date: **2026-12-22**. Status: **COMPLETED_PARTIAL**. The optional desktop studio prepares local jobs. It does not render images. Cross-provider live image validation remains pending.
 
 ## Archived Beta 1 acceptance baseline
 
@@ -106,7 +106,7 @@ WorkBuddy and standalone instructions now distinguish local file installation, e
 
 ## Portable entry and second-provider implementation — 2026-11-14
 
-Current version: 0.2.0-beta.3; status COMPLETED_PARTIAL. SKILL.md now separates guidance-only, native image editing and local execution according to host capability. EXECUTION.md retains executable constraints and detailed commands. WorkBuddy linkage/runtime were removed at the user's request; the original application and historical evidence remain.
+Previous version: 0.2.0-beta.3; status COMPLETED_PARTIAL. SKILL.md now separates guidance-only, native image editing and local execution according to host capability. EXECUTION.md retains executable constraints and detailed commands. WorkBuddy linkage/runtime were removed at the user's request; the original application and historical evidence remain.
 
 Added an explicit image_api.py dispatcher and an experimental Gemini REST adapter. OpenAI command defaults and legacy frozen plan schemas are preserved. Gemini requires its own provider-bound authorization and policy/ledger, rejects unsupported dimensions before requesting, keeps failure reservations and uses the shared bounded workflow. The adapter covers only a documented 1K subset and requires final PNG output. Original/reference and response-size checks remain enforced; local face composition is unchanged. No arbitrary base URL, silent resizing, provider fallback or conversational thought-signature replay is implemented.
 

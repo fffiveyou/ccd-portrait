@@ -2,7 +2,7 @@
 name: ccd-portrait
 description: Guide or edit portraits into CCD compact-camera direct-flash style when users ask for CCD人像、卡片机质感、直闪风 or 修成CCD的感觉. Adapt to the host's actual image-editing and local execution tools; never claim pixel-exact face preservation without local verification.
 metadata:
-  version: "0.2.0-beta.3"
+  version: "0.2.0-beta.4"
   agent_created: "true"
 ---
 

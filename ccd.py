@@ -606,9 +606,189 @@ def finish(args):
     print(json.dumps(record, ensure_ascii=False))
 
 
+class PortraitStudio:
+    """Local job editor. Import Tk only when the desktop UI is requested."""
+
+    def __init__(self, root):
+        import tkinter as tk
+
+        self.root = root
+        self.original = self.preview = None
+        self.options = {}
+        self.values = {}
+        self.skin = CHOICES['skin_tone'][0]
+        bg, panel, ink, muted, gold = '#16181b', '#202327', '#f3f1eb', '#b7babc', '#ffbd6d'
+        root.title('CCD Portrait   /   人像工作室')
+        root.configure(bg=bg)
+        root.geometry('944x646')
+        root.minsize(804, 566)
+        root.columnconfigure(0, weight=1)
+        root.rowconfigure(1, weight=1)
+
+        def label(parent, text, color=ink, size=13, bold=False):
+            return tk.Label(parent, text=text, anchor='w', bg=parent['bg'], fg=color,
+                            font=('Microsoft YaHei UI', -size, 'bold' if bold else 'normal'), bd=0)
+
+        def button(parent, text, command, primary=False):
+            return tk.Button(parent, text=text, command=command, relief='flat', bd=0,
+                             highlightthickness=1, highlightbackground=parent['bg'],
+                             highlightcolor=gold, cursor='hand2', padx=12, pady=7,
+                             font=('Microsoft YaHei UI', -13, 'bold' if primary else 'normal'),
+                             bg=gold if primary else '#32363b', fg=bg if primary else ink,
+                             activebackground='#ffce91' if primary else '#45494f',
+                             activeforeground=bg if primary else ink)
+
+        bar = tk.Frame(root, bg=bg)
+        bar.grid(row=0, column=0, columnspan=2, sticky='ew', padx=24, pady=16)
+        label(bar, 'CCD', gold, 23, True).pack(side='left')
+        label(bar, '  Portrait', ink, 21, True).pack(side='left')
+        label(bar, '    /    人像工作室', muted).pack(side='left')
+        button(bar, '＋  选择原图', self.choose).pack(side='right')
+
+        view = tk.Frame(root, bg='#101113')
+        view.grid(row=1, column=0, sticky='nsew', padx=(24, 8))
+        view.columnconfigure(0, weight=1)
+        view.rowconfigure(1, weight=1)
+        self.caption = label(view, '', gold, 12, True)
+        self.caption.grid(row=0, sticky='ew', padx=16, pady=12)
+        self.canvas = tk.Canvas(view, width=1, height=1, bg=view['bg'], highlightthickness=0)
+        self.canvas.grid(row=1, sticky='nsew')
+        self.canvas.bind('<Configure>', self.draw)
+        self.meta = label(view, '', muted, 12)
+        self.meta.grid(row=2, sticky='ew', padx=16, pady=12)
+
+        controls = tk.Frame(root, bg=panel, padx=18, pady=12)
+        controls.grid(row=1, column=1, sticky='ns', padx=(8, 24))
+        label(controls, '影像参数', size=17, bold=True).grid(row=0, column=0, sticky='w')
+        button(controls, '重置参数', self.reset).grid(row=0, column=1, sticky='e')
+        rows = [
+            ('scene_mode', '场景', ('自动', '室内', '日光', '夜景')),
+            ('face_mode', '面部', ('常规', '仅加颗粒', '保留原像素')),
+            ('skin_tone', '肤色', ('自然', '原肤色', '提亮')),
+            ('ccd_strength', 'CCD 强度', ('中', '弱', '强')),
+            ('flash_strength', '闪光灯', ('中', '低', '高')),
+            ('grain', '颗粒', ('轻', '关', '中', '重')),
+            ('softness', '柔光', ('轻', '中', '强', '梦幻')),
+            ('low_res_feel', '低像素感', ('关', '轻', '中', '强')),
+            ('background_darkening', '背景压暗', ('关', '轻', '中', '强')),
+        ]
+        for row, (key, title, names) in enumerate(rows, 1):
+            controls.rowconfigure(row, weight=1)
+            label(controls, title, muted).grid(row=row, column=0, sticky='w', padx=(0, 14))
+            strip = tk.Frame(controls, bg=panel, width=306, height=32)
+            strip.grid(row=row, column=1)
+            strip.grid_propagate(False)
+            strip.rowconfigure(0, weight=1)
+            self.options[key] = {}
+            for col, (value, name) in enumerate(zip(CHOICES[key], names, strict=True)):
+                strip.columnconfigure(col, weight=1, uniform='choice')
+                item = button(strip, name, lambda k=key, v=value: self.select(k, v))
+                item.configure(padx=0, pady=0, disabledforeground='#87898c')
+                item.grid(row=0, column=col, sticky='nsew', padx=1)
+                self.options[key][value] = item
+
+        footer = tk.Frame(root, bg=bg)
+        footer.grid(row=2, columnspan=2, sticky='ew', padx=24, pady=16)
+        self.export_button = button(footer, '导出任务  →', self.export, True)
+        self.export_button.pack(side='right')
+        self.status = label(footer, '', muted)
+        self.status.pack(side='left')
+        self.reset()
+        self.load(Path(__file__).parent / 'assets' / 'daylight-source.png', example=True)
+        root.bind('<Control-o>', lambda _: self.choose())
+        root.bind('<Control-s>', lambda _: self.export())
+
+    def reset(self):
+        self.values = {key: choices[0] for key, choices in CHOICES.items()}
+        self.skin = self.values['skin_tone']
+        self.select('face_mode', 'normal')
+
+    def select(self, key, value):
+        self.values[key] = value
+        strict = self.values['face_mode'] != 'normal'
+        if key == 'skin_tone' and not strict:
+            self.skin = value
+        self.values['skin_tone'] = 'original' if strict else self.skin
+        for field, buttons in self.options.items():
+            for choice, button in buttons.items():
+                active = choice == self.values[field]
+                locked = field == 'skin_tone' and strict and not active
+                button.configure(bg='#ffbd6d' if active else '#30343a',
+                                 fg='#16181b' if active else '#f3f1eb',
+                                 state='disabled' if locked else 'normal')
+        self.status.configure(text=('保脸模式已锁定原肤色   ·   ' if strict else '') +
+                              '只保存本地 JSON 任务，不上传、不出图')
+
+    def choose(self):
+        from tkinter import filedialog
+        selected = filedialog.askopenfilename(parent=self.root, title='选择原图',
+                                              filetypes=[('照片', '*.png *.jpg *.jpeg *.webp *.tif *.tiff')])
+        if selected:
+            self.load(Path(selected))
+
+    def load(self, path, example=False):
+        from tkinter import messagebox
+        try:
+            data, info = canonical(path)
+        except (OSError, ValueError, ImageCms.PyCMSError, Image.DecompressionBombError) as error:
+            if example:
+                self.caption.configure(text='请选择一张原图')
+                self.export_button.configure(state='disabled')
+            else:
+                messagebox.showerror('无法打开照片', str(error), parent=self.root)
+            return
+        self.original = None if example else path
+        self.preview = Image.fromarray(data)
+        self.preview.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+        self.caption.configure(text='示例原图   /   选择照片后即可导出' if example else '原图预览   /   未应用效果')
+        name = path.name if len(path.name) <= 24 else path.stem[:15] + '…' + path.suffix
+        self.meta.configure(text=f"{name}     {info['size'][0]} × {info['size'][1]}")
+        self.export_button.configure(state='disabled' if example else 'normal')
+        self.select('face_mode', self.values['face_mode'])
+        self.draw()
+
+    def draw(self, event=None):
+        from PIL import ImageTk
+        w, h = self.canvas.winfo_width(), self.canvas.winfo_height()
+        if self.preview is None or min(w, h) < 32:
+            return
+        image = ImageOps.contain(self.preview, (w - 24, h), Image.Resampling.LANCZOS)
+        self.photo = ImageTk.PhotoImage(image, master=self.root)
+        self.canvas.delete('all')
+        self.canvas.create_image(w // 2, h // 2, image=self.photo)
+
+    def export(self):
+        from tkinter import filedialog, messagebox
+        if not self.original:
+            return
+        target = filedialog.asksaveasfilename(parent=self.root, title='保存为新任务',
+                                              initialfile=self.original.stem + '.ccd.json',
+                                              defaultextension='.json', filetypes=[('JSON', '*.json')],
+                                              confirmoverwrite=False)
+        if not target:
+            return
+        try:
+            prepare(self.original, target, self.values.copy(), no_reference=True)
+        except FileExistsError:
+            messagebox.showwarning('文件已存在', '请换一个文件名，已有文件不会被覆盖。', parent=self.root)
+        except (OSError, ValueError, ImageCms.PyCMSError, Image.DecompressionBombError) as error:
+            messagebox.showerror('无法导出任务', str(error), parent=self.root)
+        else:
+            self.status.configure(text='任务已保存   /   ' + Path(target).name[:42])
+
+
+def studio():
+    import tkinter as tk
+    root = tk.Tk()
+    PortraitStudio(root)
+    root.mainloop()
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('studio', help='Open the local portrait job editor')
     prep = commands.add_parser('prepare')
     prep.add_argument('original')
     prep.add_argument('job')
@@ -645,6 +825,8 @@ def main():
     route.add_argument('--available', action='append', default=[], help='Confirmed capability: agent-image-tool, openai:MODEL or gemini:MODEL; repeat as needed')
     args = parser.parse_args()
     try:
+        if args.command == 'studio':
+            return studio()
         if args.command == 'route':
             print(json.dumps(select_provider(args.config, args.provider, args.model, args.available)))
         elif args.command == 'prepare':
