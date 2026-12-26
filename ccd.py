@@ -32,10 +32,18 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def canonical(path):
-    """Freeze EXIF-oriented opaque uint8 sRGB before any image editing."""
-    with Image.open(path) as source:
-        if source.format == 'PNG' and Path(path).read_bytes()[24] != 8:
+class SourceChanged(ValueError):
+    """The selected file no longer matches the studio preview."""
+
+
+def canonical(path, *, expected_sha256=None):
+    """Decode and fingerprint the same snapshot, even if the file is replaced."""
+    payload = Path(path).read_bytes()
+    checksum = digest(payload)
+    if expected_sha256 is not None and checksum != expected_sha256:
+        raise SourceChanged('原图已更改，请重新选择并确认预览后再导出。')
+    with Image.open(io.BytesIO(payload)) as source:
+        if source.format == 'PNG' and payload[24:25] != b'\x08':
             raise ValueError('Prepare an 8-bit PNG working input')
         if source.mode not in ('RGB', 'RGBA'):
             raise ValueError('Prepare an 8-bit RGB or opaque RGBA input')
@@ -49,7 +57,7 @@ def canonical(path):
                                               ImageCms.createProfile('sRGB'), outputMode='RGB')
         data = np.array(image, dtype=np.uint8)
     return data, {'size': list(image.size), 'rgb_sha256': digest(data.tobytes()),
-                  'source_sha256': digest(Path(path).read_bytes()),
+                  'source_sha256': checksum,
                   'color': 'converted embedded ICC to sRGB' if profile else 'untagged assumed sRGB',
                   'representation': 'EXIF-oriented RGB uint8 sRGB'}
 
@@ -202,8 +210,9 @@ def reference_for_job(job, explicit=None, config_path=None):
 
 
 def prepare(original, output, updates=None, parent=None, reference=None,
-            config_path=None, no_reference=False, blend_profile=None, grain_strength=None, revision_note=None):
-    data, source = canonical(original)
+            config_path=None, no_reference=False, blend_profile=None, grain_strength=None, revision_note=None,
+            *, expected_source_sha256=None):
+    source = canonical(original, expected_sha256=expected_source_sha256)[1]
     updates = updates or {}
     validate_parameters(updates)
     if reference and no_reference:
@@ -613,7 +622,7 @@ class PortraitStudio:
         import tkinter as tk
 
         self.root = root
-        self.original = self.preview = None
+        self.original = self.preview = self.preview_sha256 = None
         self.options = {}
         self.values = {}
         self.skin = CHOICES['skin_tone'][0]
@@ -726,18 +735,25 @@ class PortraitStudio:
         if selected:
             self.load(Path(selected))
 
+    def clear_source(self):
+        self.original = self.preview = self.preview_sha256 = self.photo = None
+        self.canvas.delete('all')
+        self.caption.configure(text='请选择一张原图')
+        self.meta.configure(text='')
+        self.export_button.configure(state='disabled')
+        self.status.configure(text='重新选择原图后可导出，当前参数已保留')
+
     def load(self, path, example=False):
         from tkinter import messagebox
         try:
             data, info = canonical(path)
         except (OSError, ValueError, ImageCms.PyCMSError, Image.DecompressionBombError) as error:
-            if example:
-                self.caption.configure(text='请选择一张原图')
-                self.export_button.configure(state='disabled')
-            else:
+            self.clear_source()
+            if not example:
                 messagebox.showerror('无法打开照片', str(error), parent=self.root)
             return
         self.original = None if example else path
+        self.preview_sha256 = None if example else info['source_sha256']
         self.preview = Image.fromarray(data)
         self.preview.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
         self.caption.configure(text='示例原图   /   选择照片后即可导出' if example else '原图预览   /   未应用效果')
@@ -768,7 +784,11 @@ class PortraitStudio:
         if not target:
             return
         try:
-            prepare(self.original, target, self.values.copy(), no_reference=True)
+            prepare(self.original, target, self.values.copy(), no_reference=True,
+                    expected_source_sha256=self.preview_sha256)
+        except SourceChanged as error:
+            self.clear_source()
+            messagebox.showwarning('请重新确认原图', str(error), parent=self.root)
         except FileExistsError:
             messagebox.showwarning('文件已存在', '请换一个文件名，已有文件不会被覆盖。', parent=self.root)
         except (OSError, ValueError, ImageCms.PyCMSError, Image.DecompressionBombError) as error:

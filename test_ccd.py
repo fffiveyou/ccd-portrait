@@ -233,6 +233,58 @@ class PipelineTests(unittest.TestCase):
         Image.fromarray(self.g).save(self.styled)
         Image.fromarray(self.core.astype('uint8') * 255).save(self.mask)
 
+    def test_source_snapshot_decoded_and_hashed_from_one_read(self):
+        from unittest.mock import patch
+        data = self.original.read_bytes()
+        with patch.object(Path, 'read_bytes', side_effect=[data]) as fetch:
+            pixels, source = ccd.canonical(self.original)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(source['source_sha256'], ccd.digest(data))
+        np.testing.assert_array_equal(pixels, self.o)
+
+    def test_job_rejects_changed_file_even_with_identical_pixels(self):
+        original_hash = ccd.digest(self.original.read_bytes())
+        Image.fromarray(self.o).save(self.original, compress_level=0)
+        self.assertNotEqual(original_hash, ccd.digest(self.original.read_bytes()))
+        with self.assertRaises(ccd.SourceChanged):
+            ccd.prepare(self.original, self.jobpath, expected_source_sha256=original_hash)
+        self.assertFalse(self.jobpath.exists())
+
+    def test_studio_invalidates_stale_preview_and_preserves_settings(self):
+        from unittest.mock import Mock, patch
+        try:
+            from tkinter import filedialog, messagebox
+        except ImportError:
+            self.skipTest('Optional Tk unavailable')
+        studio = ccd.PortraitStudio.__new__(ccd.PortraitStudio)
+        for name in ('root', 'canvas', 'status', 'caption', 'meta', 'export_button', 'draw', 'select'):
+            setattr(studio, name, Mock())
+        studio.values = {'face_mode':'normal', 'scene_mode':'night'}
+        studio.load(self.original)
+        self.assertEqual(studio.preview_sha256, ccd.digest(self.original.read_bytes()))
+        with patch.object(filedialog, 'asksaveasfilename', return_value=str(self.jobpath)), \
+             patch.object(messagebox, 'showwarning') as warn, patch.object(messagebox, 'showerror') as fail:
+            self.original.write_bytes(self.styled.read_bytes())
+            studio.export()
+            warn.assert_called_once()
+            self.assertFalse(self.jobpath.exists())
+            self.assertIsNone(studio.original)
+            studio.export_button.configure.assert_called_with(state='disabled')
+            studio.load(self.original)
+            studio.export()
+            self.assertEqual(ccd.read_json(self.jobpath)['parameters']['scene_mode'], 'night')
+            saved = self.jobpath.read_bytes()
+            studio.export()
+            self.assertEqual(warn.call_count, 2)
+            self.assertEqual(saved, self.jobpath.read_bytes())
+            studio.load(self.root/'missing.png')
+            fail.assert_called_once()
+            self.assertIsNone(studio.preview_sha256)
+            self.assertIsNone(studio.original)
+            self.assertEqual(studio.values['scene_mode'], 'night')
+            studio.load(self.original, example=True)
+            self.assertIsNone(studio.original)
+
     def job(self, mode='pixel-exact', **updates):
         updates['face_mode'] = mode
         return ccd.prepare(self.original, self.jobpath, updates)

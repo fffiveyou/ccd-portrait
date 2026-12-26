@@ -8,6 +8,8 @@ Portable CCD-style portrait guidance and optional image editing. **Public Beta:*
 
 Install the dependencies in requirements.txt and run `python ccd.py studio` from the project folder with Python 3.10+, Tk and a graphical desktop. Choose a source photo, adjust nine settings and export a new JSON job. Strict face modes lock the original skin tone. The preview shows the original. This step runs locally without uploads, paid calls or rendering. See [execution instructions](EXECUTION.md) for editing and verification.
 
+Export checks the selected file against the preview. If you replace or resave the original, select it again before exporting. Opening an invalid photo clears the previous selection and keeps your settings. Existing jobs are never overwritten.
+
 ## Cost controls before paid work
 
 Budget Agent conversation tokens separately from image API requests. Use an isolated configuration, start with one authorized pilot, reconcile its bill, and default to sequential execution with a settlement margin. Keep context and polling small; do not spend just to exhaust expiring credit. The image ledger does **not** cap all account or host-Agent spending, and reminders are not an automatic cutoff. See [cost and context controls](EXECUTION.md#cost-and-context-controls).
