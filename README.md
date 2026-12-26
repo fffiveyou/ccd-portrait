@@ -1,4 +1,4 @@
-# CCD Portrait — 0.2.0-beta.4
+# CCD Portrait — 0.2.0-beta.5
 
 Portable CCD-style portrait guidance and optional image editing. **Public Beta:** OpenAI has bounded live test evidence; Gemini is experimental and offline-tested only. Choose original/natural/brighter skin and independent flash, grain, softness, low-resolution feel and background darkening. Strict face modes require local Python, not prompts alone.
 

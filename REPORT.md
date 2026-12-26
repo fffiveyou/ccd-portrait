@@ -1,6 +1,6 @@
 # CCD Portrait Beta acceptance report
 
-Current working version: **0.2.0-beta.4**. Date: **2026-12-22**. Status: **COMPLETED_PARTIAL**. The optional desktop studio prepares local jobs. It does not render images. Cross-provider live image validation remains pending.
+Current working version: **0.2.0-beta.5**. Date: **2026-12-26**. Status: **COMPLETED_PARTIAL**. The optional desktop studio verifies the selected file against the preview before exporting a local job. It does not render images. Cross-provider live image validation remains pending.
 
 ## Archived Beta 1 acceptance baseline
 
