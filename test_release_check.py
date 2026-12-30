@@ -24,6 +24,12 @@ class ReleaseAuditTests(unittest.TestCase):
             hashes[name]=hashlib.sha256((self.root/name).read_bytes()).hexdigest()
         self.hashpatch=patch.object(audit,'ASSET_HASHES',hashes)
         self.hashpatch.start();self.addCleanup(self.hashpatch.stop)
+        shot = self.root / 'assets/studio.png'
+        Image.new('RGB', (944, 646), 'navy').save(shot)
+        shot_hash = hashlib.sha256(shot.read_bytes()).hexdigest()
+        shot_patch = patch.object(audit, 'SCREENSHOT_HASHES', {'assets/studio.png': shot_hash})
+        shot_patch.start()
+        self.addCleanup(shot_patch.stop)
         self.provenance={'schema':1,'synthetic_only':True,'showcase_approved':True,'examples':[
             {'files':{k:{'file':f'assets/{scene}-{k}.png','sha256':hashes[f'assets/{scene}-{k}.png']} for k in ('source','master')}}
             for scene in ('indoor','daylight','night')]}
@@ -78,6 +84,32 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertTrue({'missing_required_file','python_syntax','skill_header'} <= {f['kind'] for f in result['findings']})
 
 
+
+    def test_studio_capture_must_match_even_if_the_dimensions_match(self):
+        name = 'assets/studio.png'
+        Image.new('RGB', (944, 646), 'green').save(self.root / name)
+        findings = audit.inspect(self.root)['findings']
+        self.assertIn({'kind': 'unapproved_asset_hash', 'file': name}, findings)
+
+    def test_studio_metadata_and_size_checked_independently_of_digest(self):
+        from PIL.PngImagePlugin import PngInfo
+        name = 'assets/studio.png'
+        path = self.root / name
+        info = PngInfo()
+        info.add_text('Comment', 'test')
+        Image.new('RGB', (944, 650), 'navy').save(path, pnginfo=info)
+        audit.SCREENSHOT_HASHES[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        errors = {f['kind'] for f in audit.inspect(self.root)['findings'] if f['file'] == name}
+        self.assertEqual(errors, {'asset_metadata', 'asset_format'})
+
+    def test_agents_guide_is_required_and_scanned(self):
+        path = self.root / 'AGENTS.md'
+        path.unlink()
+        self.assertIn({'file': path.name, 'kind': 'missing_required_file'},
+                      audit.inspect(self.root)['findings'])
+        path.write_text('sk-' + 'x' * 32, encoding='utf-8')
+        self.assertIn({'file': path.name, 'kind': 'credential_like'},
+                      audit.inspect(self.root)['findings'])
 
     def test_unapproved_image_replacement_is_rejected(self):
         Image.new('RGB',(1024,1536),'red').save(self.root/'assets/indoor-master.png')

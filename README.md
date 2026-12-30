@@ -1,26 +1,70 @@
-# CCD Portrait — 0.2.0-beta.5
+# CCD Portrait
 
-Portable CCD-style portrait guidance and optional image editing. **Public Beta:** OpenAI has bounded live test evidence; Gemini is experimental and offline-tested only. Choose original/natural/brighter skin and independent flash, grain, softness, low-resolution feel and background darkening. Strict face modes require local Python, not prompts alone.
+[中文说明](README.zh-CN.md) · **[Download Beta 5](https://github.com/fffiveyou/ccd-portrait/releases/download/v0.2.0-beta.5/ccd-portrait-v0.2.0-beta.5.zip)** · [Release and checksums](https://github.com/fffiveyou/ccd-portrait/releases/tag/v0.2.0-beta.5) · [Execution guide](EXECUTION.md) · [Contributor guide](AGENTS.md)
 
-[中文说明](README.zh-CN.md) · [AI documentation index](llms.txt) · [Examples](#approved-synthetic-examples) · [Verified scope](REPORT.md)
+Plan a compact-camera portrait with direct flash, grain and soft light. Use the local Studio to choose the look, then decide whether to send the job to an image editor.
+
+**Public beta v0.2.0-beta.5.** Studio previews the original photo and saves a JSON job. Producing a finished portrait requires a separate edit and review.
+
+[![CCD Portrait Studio showing the public daylight source, nine controls and the export button](assets/studio.png)](assets/studio.png)
+
+The screenshot uses the [synthetic daylight source](assets/daylight-source.png). See [three before-and-after pairs](#approved-synthetic-examples) for examples of completed edits.
 
 ## Local portrait studio
 
-Install the dependencies in requirements.txt and run `python ccd.py studio` from the project folder with Python 3.10+, Tk and a graphical desktop. Choose a source photo, adjust nine settings and export a new JSON job. Strict face modes lock the original skin tone. The preview shows the original. This step runs locally without uploads, paid calls or rendering. See [execution instructions](EXECUTION.md) for editing and verification.
+Extract the whole archive, including `assets/`. Use Python 3.10 or newer with Tk and a graphical desktop. Run these commands in your chosen environment from the project directory.
 
-Export checks the selected file against the preview. If you replace or resave the original, select it again before exporting. Opening an invalid photo clears the previous selection and keeps your settings. Existing jobs are never overwritten.
+```sh
+python -m pip install -r requirements.txt
+python -B ccd.py studio
+```
+
+1. Click **选择原图** (`Ctrl+O`) to choose a photo. To try the bundled example, explicitly select `assets/daylight-source.png`. The initial preview alone cannot be exported.
+2. Set scene, face handling, skin tone, CCD strength, flash, grain, softness, low-resolution feel and background darkening. **重置参数** restores the defaults.
+3. Click **导出任务** (`Ctrl+S`) to export to a new file outside the project. This local step makes no uploads or paid requests.
+
+| Face setting | What happens during editing |
+| --- | --- |
+| 常规 · Normal | Allows changes to lighting and skin tone. Inspect identity, hands and background before delivery. |
+| 仅加颗粒 · Face grain | Locks original skin tone. Restore the reviewed region locally and apply the selected grain. |
+| 保留原像素 · Pixel exact | Locks original skin tone. Restore and verify the protected pixels. Flash and softness stay outside that region. |
+
+## Troubleshooting
+
+- **The preview never changes.** Studio always shows the source. Export a job and follow the [execution guide](EXECUTION.md) for editing. For guidance alone, start with [SKILL.md](SKILL.md).
+- **Export failed.** Select a real file and choose an unused output name. If the source changed, select it again. A failed open clears the previous preview while keeping the nine settings.
+- **Upgrading.** Extract to a new directory. Keep photos, presets, jobs and outputs separately. See [revision inheritance](#private-presets-and-revision-inheritance) before carrying settings forward. Preserve frozen plans.
+- **What costs money?** Actual editing may incur charges. Confirm image rights, provider and budget before uploading. OpenAI has limited live test evidence. Gemini has offline coverage only. See [verified scope](REPORT.md).
 
 ## Cost controls before paid work
 
 Budget Agent conversation tokens separately from image API requests. Use an isolated configuration, start with one authorized pilot, reconcile its bill, and default to sequential execution with a settlement margin. Keep context and polling small; do not spend just to exhaust expiring credit. The image ledger does **not** cap all account or host-Agent spending, and reminders are not an automatic cutoff. See [cost and context controls](EXECUTION.md#cost-and-context-controls).
 
-## Start here
+## Approved synthetic examples
 
-1. **For advice:** give your assistant [SKILL.md](SKILL.md), the photo and your preferred look. A chat-only assistant provides a guide; it cannot claim to have edited the photo.
-2. **For a first edit:** use an assistant with real image-editing tools. Start with normal face preservation and ask: “Use ccd-portrait, natural skin, clear direct flash, grain 0.3; retain my identity and the original scene.” Authorize the actual service and input before it runs.
-3. **For scripts and strict modes:** use Python 3.10+, Pillow and NumPy, then follow [EXECUTION.md](EXECUTION.md). Exact pixels require a reviewed mask, local restoration and PNG verification.
+All six images below depict fictional adults. Each pair uses the same scene source, with accepted normal-mode output. Full-resolution PNGs are bundled; [provenance](assets/provenance.json) records hashes, parameters and receipt/review fingerprints. Owner approval covers these examples, not real test photos. AI generation/editing is stochastic; local seeds reproduce local grain only.
 
-This is not a one-click app or a compatibility guarantee for every assistant. Generator identity/text drift and difficult mask boundaries can still fail review. Existing examples are fictional adults. Review the before/after samples and limitations before relying on a result.
+| Scene | Synthetic source | Accepted CCD master |
+|---|---|---|
+| Indoor | ![Indoor source](assets/indoor-source.png) | ![Indoor CCD](assets/indoor-master.png) |
+| Daylight | ![Daylight source](assets/daylight-source.png) | ![Daylight CCD](assets/daylight-master.png) |
+| Night | ![Night source](assets/night-source.png) | ![Night CCD](assets/night-master.png) |
+
+These examples use natural skin, high flash, dreamy softness, strong CCD and low-resolution feel, and local grain 0.3. Public light-grain default remains 0.6. Scene lighting differs; strict modes cannot reproduce these examples' face relighting inside the protected core.
+
+To try a bundled source, set `original.png` in the existing commands to the full path of `assets/indoor-source.png`. Keep every job/output outside the skill. For Codex: “Use ccd-portrait on this indoor source; normal face preservation, natural skin, high flash, dreamy softness, strong low-resolution feel, grain 0.3.” The agent reads the actual image, uses the shared attempt state and available authorized editor, then performs numerical and dual-scale visual review. For the CLI, prepare the same controls with:
+
+```powershell
+python ccd.py prepare SOURCE.png JOB.json --face-mode normal --skin-tone natural --scene-mode indoor --flash-strength high --softness dreamy --ccd-strength strong --low-res-feel strong --grain-strength 0.3
+```
+
+Continue through the documented `workflow.py start/begin`, `openai_edit.py plan-edit/run`, `workflow.py attach/review` sequence. A prompt or prepared job alone is not a generated image. Fresh provider calls still need their own material/cost authorization. The public examples do not include private request receipts or real-photo inputs. MIT applies to code/documentation; example origin and rights notes are in provenance.json.
+
+## Editing and development
+
+[AI documentation index](llms.txt) · [Execution guide](EXECUTION.md) · [Package checks](AGENTS.md)
+
+<details><summary>Advanced controls, providers, workflow, package checks and installation</summary>
 
 ## Portable guidance and optional execution
 
@@ -223,29 +267,10 @@ Set-Location $workDir
 
 For every remaining example, invoke the script through `$skillDir` and Python through `$python` while staying in `$workDir`; relative image/job/output paths refer to that work directory. For example: `& $python (Join-Path $skillDir "ccd.py") prepare original.png job.json --scene-mode indoor`. Do not create jobs, authorizations or output images inside the skill/release directory. The candidate ZIP contains code, documentation and only the six approved synthetic example images; it includes no runtime, API key, real/personal photo, private configuration or model weights. Dependencies remain under their respective licenses.
 
-
-## Approved synthetic examples
-
-All six images below depict fictional adults. Each pair uses the same scene source, with accepted normal-mode output. Full-resolution PNGs are bundled; [provenance](assets/provenance.json) records hashes, parameters and receipt/review fingerprints. Owner approval covers these examples, not real test photos. AI generation/editing is stochastic; local seeds reproduce local grain only.
-
-| Scene | Synthetic source | Accepted CCD master |
-|---|---|---|
-| Indoor | ![Indoor source](assets/indoor-source.png) | ![Indoor CCD](assets/indoor-master.png) |
-| Daylight | ![Daylight source](assets/daylight-source.png) | ![Daylight CCD](assets/daylight-master.png) |
-| Night | ![Night source](assets/night-source.png) | ![Night CCD](assets/night-master.png) |
-
-These examples use natural skin, high flash, dreamy softness, strong CCD and low-resolution feel, and local grain 0.3. Public light-grain default remains 0.6. Scene lighting differs; strict modes cannot reproduce these examples' face relighting inside the protected core.
-
-To try a bundled source, set `original.png` in the existing commands to the full path of `assets/indoor-source.png`. Keep every job/output outside the skill. For Codex: “Use ccd-portrait on this indoor source; normal face preservation, natural skin, high flash, dreamy softness, strong low-resolution feel, grain 0.3.” The agent reads the actual image, uses the shared attempt state and available authorized editor, then performs numerical and dual-scale visual review. For the CLI, prepare the same controls with:
-
-```powershell
-python ccd.py prepare SOURCE.png JOB.json --face-mode normal --skin-tone natural --scene-mode indoor --flash-strength high --softness dreamy --ccd-strength strong --low-res-feel strong --grain-strength 0.3
-```
-
-Continue through the documented `workflow.py start/begin`, `openai_edit.py plan-edit/run`, `workflow.py attach/review` sequence. A prompt or prepared job alone is not a generated image. Fresh provider calls still need their own material/cost authorization. The public examples do not include private request receipts or real-photo inputs. MIT applies to code/documentation; example origin and rights notes are in provenance.json.
-
-### Background darkening (development addition)
+### Background darkening
 
 `ccd.py prepare original.png job.json --background-darkening medium` accepts `off` (default), `light`, `medium`, or `strong`. It asks the image editor for lower ambient/background brightness with a coherently flash-lit subject. It preserves daylight and scene content; it is a qualitative prompt, not a measured exposure change. Normal mode can fill deep face/hat and body shadows without flattening skin. Strict modes leave protected pixels unchanged. Skin, flash, grain and softness remain separate. Configs and parent revisions support the setting; `off` explicitly resets it. Old jobs without it remain valid without rewriting old prompts or plans.
 
-API receipts now record UTC start/end timestamps and monotonic `network_seconds`, `provider_seconds`, and `run_seconds`. Network time includes upload, service wait and response download; it cannot isolate server generation time. Preparation, local processing, preview construction and human/agent review must be timed separately. Existing archived Beta 1 packages do not contain this development addition.
+API receipts now record UTC start/end timestamps and monotonic `network_seconds`, `provider_seconds`, and `run_seconds`. Network time includes upload, service wait and response download; it cannot isolate server generation time. Preparation, local processing, preview construction and human/agent review must be timed separately.
+
+</details>

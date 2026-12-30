@@ -11,13 +11,17 @@ import sys
 from PIL import Image
 
 
-REQUIRED = {'SKILL.md', 'README.md', 'README.zh-CN.md', 'LICENSE', '.gitignore',
+REQUIRED = {'AGENTS.md', 'SKILL.md', 'README.md', 'README.zh-CN.md', 'LICENSE', '.gitignore',
             'requirements.txt', 'ccd.py', 'openai_edit.py', 'review.py', 'workflow.py',
             'test_ccd.py', 'test_review.py', 'test_budget_policy.py', 'test_workflow.py',
             'release_check.py', 'test_release_check.py', 'REPORT.md', 'EXECUTION.md', 'gemini_edit.py',
             'image_api.py', 'test_portability.py', 'llms.txt'}
 ASSET_HASHES = {'assets/indoor-source.png': '7125c23896a739aaf356c5adc3a40a6fcedfeae76c1c5993681d78556d85bb2c', 'assets/indoor-master.png': '781e608806a05688b842562ff63f6c6019fdf920f183a846318812d3dfd0afb3', 'assets/daylight-source.png': '6f8a13a8a50fca1a235a0755b1d8ef2821e083940e8bd2bdef88192f5a10e331', 'assets/daylight-master.png': '9375e81aa05e1a9fcc8e93a7ecfdaafb39dd3979f0cb1efd5311edfa94ec2ec6', 'assets/night-source.png': '30935f4b9f72f1fa7644efca7fed1431e95855a27b140b4039464fc70525d434', 'assets/night-master.png': 'afc400a82703c92fafaece5c1c450dd6b058f7ded11d86bdc8dd2ad0e510dc2a'}
-ASSET_FILES = set(ASSET_HASHES) | {"assets/provenance.json"}
+# Documentation is checked separately from the six portraits bound by provenance.json.
+SCREENSHOT_HASHES = {
+    'assets/studio.png': '50a80033ba810c62ae22906315e3f333af15f61cd992214100183f8b8d646bc0',
+}
+ASSET_FILES = set(ASSET_HASHES) | set(SCREENSHOT_HASHES) | {"assets/provenance.json"}
 
 PATTERNS = {
     'google_credential_like': re.compile(r'AIza[0-9A-Za-z_-]{35}'),
@@ -48,15 +52,19 @@ def inspect(root):
             continue
         raw = item.read_bytes()
         manifest[name] = hashlib.sha256(raw).hexdigest()
-        if name in ASSET_HASHES:
-            if manifest[name] != ASSET_HASHES[name]:
+        if name in ASSET_HASHES or name in SCREENSHOT_HASHES:
+            screenshot = name in SCREENSHOT_HASHES
+            hashes = SCREENSHOT_HASHES if screenshot else ASSET_HASHES
+            expected_size = (944, 646) if screenshot else (1024, 1536)
+            allowed_metadata = set() if screenshot else {'icc_profile'}
+            if manifest[name] != hashes[name]:
                 findings.append({'kind':'unapproved_asset_hash', 'file':name})
             try:
                 with Image.open(item) as im:
                     im.load()
-                    if im.format != 'PNG' or im.mode != 'RGB' or im.size != (1024,1536):
+                    if im.format != 'PNG' or im.mode != 'RGB' or im.size != expected_size:
                         findings.append({'kind':'asset_format', 'file':name})
-                    if im.getexif() or set(im.info) - {'icc_profile'}:
+                    if im.getexif() or set(im.info) - allowed_metadata:
                         findings.append({'kind':'asset_metadata', 'file':name})
             except (OSError, ValueError):
                 findings.append({'kind':'invalid_image', 'file':name})
@@ -97,7 +105,7 @@ def inspect(root):
             findings.append({'kind':'license_header', 'file':'LICENSE'})
     return dict(static_status='PASS' if not findings else 'FAIL', findings=findings,
                 manifest_sha256=manifest,
-                scope='Allowlisted UTF-8 files, exact approved synthetic image hashes and metadata, and basic Skill/MIT headers. Provenance is a recorded assertion, not legal verification. Git history and secret-pattern coverage are not exhaustive.')
+                scope='Allowlisted UTF-8 files, exact approved portrait and Studio screenshot hashes, sizes and metadata, and basic Skill/MIT headers. Provenance is a recorded assertion, not legal verification. Git history and secret-pattern coverage are not exhaustive.')
 
 
 def audit(root, run_tests=True):
